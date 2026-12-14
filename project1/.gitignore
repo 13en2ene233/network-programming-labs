@@ -1,0 +1,8 @@
+.venv/
+.tmp/
+__pycache__/
+.pytest_cache/
+media/source/*.zip
+media/source/*.m4v
+media/node-*/
+logs/live/

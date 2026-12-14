@@ -1,0 +1,8 @@
+.venv/
+data/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+ui-preview/server.*.log

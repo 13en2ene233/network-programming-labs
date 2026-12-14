@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障分层与恢复证据 · PulseLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152947;background:#f0f4f9;font:15px/1.6 "Microsoft YaHei",sans-serif;--blue:#2855bb;--green:#006954;--bad:#a63227;--muted:#526782}
+main,header div{width:min(1190px,94%);margin:auto}header{background:#10223c;color:white}header div,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header div{min-height:56px}strong{font:bold 22px Arial;letter-spacing:-.7px}header span,header a{color:#cbdaf5;font-size:13px}
+main{padding:23px 0 36px}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.6px}h2{font-size:18px}
+small,footer{color:var(--muted);font-size:13px}button,a{cursor:pointer}button{border:none;background:none;font:inherit;color:inherit;padding:0}button:focus-visible,a:focus-visible{outline:3px solid #cc8328;outline-offset:2px}
+time,code,.num,td{font:14px/1.4 Consolas,monospace;font-variant-numeric:tabular-nums}
+.rail{display:grid;grid-template-columns:repeat(6,1fr);margin:20px 0 12px;gap:3px}
+.rail button{background:#fff;border-top:4px solid #a6b8d1;padding:10px 6px;display:grid;gap:2px;font-weight:bold}
+.rail button:first-child{border-radius:8px 0 0 8px}.rail button:last-child{border-radius:0 8px 8px 0}.rail time{color:var(--muted)}
+.rail button[aria-pressed=true],.rail button:hover{background:#1f458a;color:white;border-color:#4b98eb}.rail button:is([aria-pressed=true],:hover) time{color:#dfedff}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:17px}nav button{font-size:14px;padding:4px 10px;border-radius:5px;color:#365175}nav button:hover,nav button[aria-pressed=true]{background:#d5e3ff;color:#173e8b}
+article,section{padding:20px 24px;background:white;border:1px solid #dce3ec;border-radius:12px;margin:14px 0}
+article p{margin:6px 0 16px;color:#384f6c}
+.grid{display:grid;grid-template-columns:1.12fr repeat(4,1fr) 1.35fr;align-items:stretch;gap:6px;width:100%;text-align:center}
+.legend{margin-bottom:6px;color:var(--muted);font-size:13px}.row{margin-top:5px;position:relative}.row:hover{box-shadow:0 0 0 2px #5079d6;border-radius:6px}
+.row span{border-radius:5px;display:grid;align-content:center;justify-items:center;min-height:55px;gap:1px;line-height:1.35;background:#f0f4f9;font-size:13px}
+.row b{font-size:14px}.row time{font-size:12px}.row .ok{color:var(--green);background:#e0f4ec}.row .failed{color:var(--bad);background:#ffe4df;box-shadow:inset 0 -3px #c44b38}
+.row .skipped{background:repeating-linear-gradient(125deg,#fafbfe 0 6px,#eff2f7 6px 8px);color:#63748c}.row .slow{background:#fff1ce;color:#865300}
+.row .end{background:#eef3ff;color:#1c4489}.row .end.bad{color:var(--bad);background:#fff3f0}.end i{font-style:normal;font-size:12px}
+.foot{margin-top:12px}.link{color:var(--blue);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin:10px 0}
+th,td{padding:8px;border-bottom:1px solid #e4eaf3}th{font-size:13px;color:#475d79}th:first-child,td:first-child{text-align:left;font:14px "Microsoft YaHei",sans-serif}
+.field{display:flex;gap:2px;height:19px;min-width:141px}.field button{flex:1;min-width:2px;background:#167c6b;border-radius:2px}.field .err{background:#cb503d}.field .slow{background:#c78b20}.field button:hover{outline:2px solid #142746}.field .late{border-bottom:5px solid #152947}
+.events{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:5px 24px;margin-top:12px}.events button{display:flex;gap:12px;text-align:left;font-size:14px;align-items:baseline;padding:6px 0;border-bottom:1px solid #edf1f6}.events time{color:var(--blue)}.events button:hover{background:#eff5ff}
+dialog{width:min(780px,94%);max-height:88vh;padding:20px;border:0;border-radius:13px;color:inherit}dialog::backdrop{background:#10223c99}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10223c;color:#e6f3ff;padding:15px;border-radius:7px;font:13px/1.6 Consolas,monospace}
+footer{padding:4px}#detail{padding:10px 0 0}#detail p{margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:740px){.rail{grid-template-columns:repeat(3,1fr)}.rail button{font-size:13px}.rail time{font-size:12px}article,section{padding:14px 10px}.grid{grid-template-columns:1.3fr repeat(4,1fr);gap:3px}.row .end{grid-column:1/-1;min-height:24px;display:flex;justify-content:center;align-items:center;gap:12px}.row b,.row .num,.row span,.row time,.legend{font-size:11px}.legend span:last-child{display:none}.row{margin-top:9px}header div{gap:6px;padding:8px 0}header span{font-size:12px}nav button{font-size:13px;padding:4px}main{padding-top:14px}.events{grid-template-columns:1fr}.events button{font-size:13px}.events time{font-size:12px}.row span{min-height:48px}h2{font-size:16px}article p{font-size:14px}}
+</style></head>
+<body><header><div><strong>PulseLab</strong><span>实机归档　2026-12-13　UTC+8</span><a href="/#replay" id="back">返回实验复盘</a></div></header>
+<main>
+<div class="flex"><h1>故障停在哪一层？</h1><small>A · Windows　/　B · node4　/　每 2 秒采样</small></div>
+<div id="rail" class="rail" role="group" aria-label="复合故障关键时刻"></div>
+<nav id="cases" aria-label="单项对照"><small>单项对照</small></nav>
+<article><div class="flex"><h2 id="title"></h2><small id="stamp"></small></div><p id="reason"></p>
+<div class="grid legend"><span>目标 / 采样</span><span>DNS 解析</span><span>TCP 连接</span><span>TLS 握手</span><span>HTTP 响应</span><span>本次判断</span></div>
+<div id="matrix"></div>
+<div class="flex foot"><small id="state"></small><small>耗时单位为 ms　·　点击任一行核对原始日志</small></div></article>
+<section><div class="flex"><h2>指标随快照变化</h2><small>按采样先后排列　·　绿为成功，红为失败，金为慢响应，底部深色为迟到</small></div>
+<div class="scroll"><table><thead><tr><th>目标 / 探测点</th><th>逐次采样 · 点击查看</th><th>成功 / 总数</th><th>成功率</th><th>缺测</th><th>p50</th><th>p95</th><th>p99</th><th>剩余预算</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<small id="change"></small><br><small>窗口最长 10 分钟，覆盖当前快照之前的本轮实验。只对成功请求的总耗时计算分位数（ms），小样本 p99 可能等于最大值。缺测单列。99% SLO 的剩余预算为实测次数 × 1% 向下取整后减去失败次数，负数表示超支。</small></section>
+<section><div class="flex"><h2>中心事件时间线</h2><small>事件时刻独立于快照时刻　·　点击核对告警与恢复依据</small></div><div id="events" class="events"></div></section>
+<footer>来源为 evidence/vm 中的 steps.jsonl、dashboard.json、agent-A.jsonl、agent-B.jsonl 和 center.jsonl。采样采用校时后的 observed_at，Agent 原始时钟另存。实验使用受控 HTTPS 服务，故障由实验脚本注入和撤销。分层判断只说明请求停在哪里，无法仅凭 503 确定服务内部原因。</footer>
+</main>
+<dialog id="popup"><div class="flex"><h2>原始证据</h2><button class="link" onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="detail"></div><pre id="raw"></pre></dialog>
+<script>
+const {frames:F,events:E,samples:S}=__ARCHIVE__;
+const $=s=>document.getElementById(s), fmt=n=>new Date((n+28800)*1000).toISOString().slice(11,23);
+const nameOf=k=>({portal:"门户",api:"API",dns:"共享 DNS"}[k]||"");
+const html=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const scenarios={
+0:["正常基线","四条链路均完成 HTTPS 请求","A、B 访问两个目标都得到 200。先用这四行核对正常的执行顺序，再看故障发生时哪一步最先失败。"],
+2:["域名解析","仅门户域名解析失败","两点查询门户均返回 NXDOMAIN，参考域名 resolver.p6.test 正常，API 仍然返回 200。问题集中在门户域名，后续三段都未执行。"],
+3:["TCP 连接","相同的故障层，不同的连接错误","门户已解析到 10.23.45.1。A 等待约 1.5 秒后超时，B 收到连接拒绝。两点都没能建立到 8443 的 TCP 连接，无法据此评价证书。"],
+4:["TLS 证书","门户证书与请求的域名不匹配","两点都完成 DNS 和 TCP，证书校验报 Hostname mismatch。B 在此快照只看到一次失败，尚未达到两次告警阈值。"],
+5:["HTTP 503","API 完成握手后返回 503","两个探测点都拿到 HTTP 状态码，前三层已经通过。连续两次同类失败后，中心分别为 A、B 打开告警。"],
+6:["共享 DNS","两个目标及参考域名同时解析失败","两点对两个目标的解析耗时均接近 1.5 秒，参考查询也失败，优先排查共享 DNS 或到它的网络路径。仅凭超时不能确定 DNS 进程已经停止。"],
+7:["慢响应","耗时集中在 HTTP，状态码仍为 200","A 的 API 请求在 HTTP 阶段用了 745.875 ms，B 用了 748.898 ms。两点握手均成功。这会抬高尾延迟，但按当前成功条件仍属于可用。"],
+8:["阈值复验","相同的 503 在第三次失败时告警","连续失败阈值从 2 调到 3。展开下方告警记录，对比上一次 503 的 streak 与 threshold，两点本次均为 3。"],
+9:["双故障","门户停在 TLS，API 返回 HTTP 503","门户已连通，证书名称校验失败，HTTP 未执行。API 的证书校验通过，随后收到 503。A、B 的判断一致，每条链路连续失败两次，各产生一条告警。"],
+10:["B 离线","B 停止上报，A 仍在探测","中心在 20:33:04.477 判定 B 离线。B 的两行是离线前最后收到的样本，不能作为当前共识。A 仍测到门户 TLS 错误和 API 503，目标故障早于断报。"],
+11:["B 补报","心跳恢复时，两项服务仍然异常","B 的 API 样本在 20:32:58.706 采集，20:33:09.154 才到达，延后约 10.45 秒。补报样本进入历史，过期记录不覆盖当前判断。"],
+12:["门户恢复","门户已返回 200，API 告警仍在","撤销证书故障后，A、B 都完成了四段请求。两条门户告警先关闭，此时 API 仍返回 503。可分别核对恢复记录和仍在失败的请求。"],
+13:["全部恢复","四条链路均恢复到 200","API 最后恢复。中心在 20:33:13.402 收到 A 的恢复证据，四条目标告警全部关闭。历史失败仍计入窗口，因此成功率不会立刻回到 100%。"]
+};
+const key=[0,9,10,11,12,13],single=[2,3,4,5,6,7,8];
+const eventName={alert_opened:"告警打开",target_recovered:"恢复 200",fault_injected:"注入故障",fixture_reset:"撤销故障",reporting_paused:"暂停上报",reporting_resumed:"恢复上报",agent_offline:"心跳超时",agent_recovered:"心跳恢复",agent_connected:"已连接",settings_changed:"配置更新",center_started:"中心启动",diagnosis_changed:"判断更新"};
+const eventsFor=i=>E.filter(e=>e.id<=F[i].event && (!i||e.id>F[i-1].event));
+const order=[0,2,1,3];
+for(const i of [...key,...single]){
+ const b=document.createElement("button"); b.dataset.frame=i; b.textContent=scenarios[i][0];
+ if(key.includes(i))b.innerHTML+="<time>"+fmt(i===9?eventsFor(i).find(e=>e.kind==="alert_opened").at:i===10?eventsFor(i).find(e=>e.kind==="agent_offline").at:F[i].at).slice(0,8)+"</time>";
+ b.onclick=()=>render(i); $(key.includes(i)?"rail":"cases").append(b);
+}
+function tag(r){
+ const error=r.stages[r.failed_layer]?.error;
+ if(r.failed_layer==="dns")return r.stages.dns.reason==="NXDOMAIN"?"NXDOMAIN":r.dns_reference==="ok"?"解析超时":"参考查询失败";
+ if(r.failed_layer==="tcp")return error==="ConnectionRefusedError"?"连接被拒绝":"连接超时";
+ if(r.failed_layer==="tls")return "证书名称不符";
+ return "HTTP "+r.status_code;
+}
+function show(rid,event){
+ const item=S[rid], txt=$("detail");txt.replaceChildren();
+ let packet={};
+ if(event)packet["中心事件 · dashboard.json"]=event;
+ if(item){
+  const [r,c,at]=item;
+  txt.innerHTML=`<b>${nameOf(r.target)} · Agent ${r.agent}　${tag(r)}</b><p>采样 ${fmt(r.observed_at)}　到达 ${fmt(at)}　间隔 ${(at-r.observed_at).toFixed(3)} 秒　${c.late?'迟到样本':''}</p>`;
+  if(r.failed_layer)txt.innerHTML+="<p>"+html(r.stages[r.failed_layer].reason)+"</p>";
+  if(r.failed_layer==='dns')txt.innerHTML+="<p>参考查询 "+(r.dns_reference==="ok"?"成功":"失败")+"</p>";
+  const refs=E.filter(e=>e.evidence===rid);
+  if(!event && refs.length)packet["对应事件"]=refs;
+  packet["agent-"+r.agent+".jsonl"]=r;packet["center.jsonl"]=c;
+ }
+ $("raw").textContent=JSON.stringify(packet,null,2);
+ $("popup").showModal();$("popup").scrollTop=0;
+}
+function render(i){
+ const f=F[i], rows=order.map(n=>f.pairs[n]);
+ document.querySelectorAll("[data-frame]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.frame)===i));
+ $("title").textContent=scenarios[i][1];$("reason").textContent=scenarios[i][2];
+ $("stamp").textContent="快照 "+fmt(f.at)+"　·　连续失败阈值 "+f.threshold+" 次";
+ $("matrix").innerHTML=rows.map(p=>{
+   const [r,c]=S[p.id],stale=!f.agents[r.agent].online;
+   const cells=["dns","tcp","tls","http"].map(k=>{
+    const x=r.stages[k], cls=x.state==="ok"&&k==="http"&&x.ms>500?"slow":x.state;
+    return `<span class="${cls}">${x.state==="skipped"?"未执行":`<b>${x.state==="failed"?"× 失败":"✓ 成功"}</b><code class="num">${x.ms.toFixed(3)}</code>`}</span>`;
+   }).join("");
+   return `<button class="row grid" data-id="${p.id}"><span><b>${nameOf(r.target)} · ${r.agent}</b><time>${fmt(r.observed_at)}</time></span>${cells}<span class="end ${r.failed_layer?'bad':''}"><b>${tag(r)}</b><i>${stale?"离线前记录":c.late?"迟到记录":p.active?"告警中":r.failed_layer?"未达阈值":"正常"}　↗</i></span></button>`
+ }).join("");
+ $("state").textContent="A 在线　·　B "+(f.agents.B.online?"在线":"离线")+"　·　目标告警 "+rows.filter(p=>p.active).length+" 条";
+ if(i===11)$("state").innerHTML+='　<button class="link" data-id="'+Object.keys(S).find(k=>k.startsWith("11ebf76b-"))+'">核对 10.45 秒补报</button>';
+ $("metrics").innerHTML=rows.map(p=>{
+   const r=S[p.id][0],m=p.metrics;
+   const strip=p.samples.map(id=>{
+     const [x,c]=S[id], cls=x.failed_layer?"err":x.stages.http.ms>500?"slow":"";
+     const info=nameOf(x.target)+" "+x.agent+" "+fmt(x.observed_at)+" "+tag(x)+" "+x.total_ms+" ms";
+     return `<button data-id="${id}" class="${cls} ${c.late?'late':''}" title="${info}" aria-label="${info}"></button>`;
+   }).join("");
+   return `<tr><td>${nameOf(r.target)} · ${r.agent}</td><td><div class="field">${strip}</div></td><td>${m.good} / ${m.total}</td><td>${m.availability.toFixed(2)}%</td><td>${m.missing}</td><td>${m.p50.toFixed(2)}</td><td>${m.p95.toFixed(2)}</td><td>${m.p99.toFixed(2)}</td><td>${m.remaining}</td></tr>`
+ }).join("");
+ $("change").textContent=({0:"基线只有 6 次探测，全部成功。",9:"本轮同时包含之前的单项故障。四条链路此刻都失败，表中成功率统计整个窗口。",10:"B 两个目标各缺测 7 次，A 各缺测 1 次。等待补报后再核对。",11:"B 的两个目标都已补回两条历史记录。",12:"B 每个目标的缺测数从 7 回落到 1。",13:"从双故障到本次恢复快照，两个探测点各记录门户 8 次 TLS 失败、API 9 次 503。",7:"金色样本标出 HTTP 阶段超过 500 ms 的成功请求，颜色只用于复盘，不触发告警。"})[i]||"";
+ const list=i>=9?E.filter(e=>e.id>=50&&e.id<=f.event):eventsFor(i);
+ $("events").innerHTML=list.map(e=>{
+   const d=e.details;
+   const suffix=d.diagnosis?" · "+d.diagnosis+(d.streak?" × "+d.streak:""):d.mode&&d.mode!=="normal"?" · "+d.mode:d.threshold?" · 阈值 "+d.threshold:d.queued?" · 排队 "+d.queued:"";
+   return `<button data-event="${e.id}"><time>${fmt(e.at)}</time><span>${e.agent||""} ${nameOf(e.target)} ${eventName[e.kind]||html(e.kind)}${html(suffix)} ↗</span></button>`;
+ }).join("");
+}
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.id)show(b.dataset.id);
+ if(b.dataset.event){const e=E.find(e=>e.id===Number(b.dataset.event));show(e.evidence,e)}
+});
+if(location.protocol==="file:")$("back").hidden=true;
+render(9);
+</script></body></html>

@@ -1,0 +1,113 @@
+{
+  "flag": true,
+  "data": {
+    "pagenation": {
+      "count": 20,
+      "total": 2,
+      "offset": 2,
+      "limit": 10
+    },
+    "list": [
+      {
+        "jobId": "demo-2-0",
+        "jobName": "软件开发实习生 2-0",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-1",
+        "jobName": "软件开发实习生 2-1",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-2",
+        "jobName": "软件开发实习生 2-2",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-3",
+        "jobName": "软件开发实习生 2-3",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-4",
+        "jobName": "软件开发实习生 2-4",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-5",
+        "jobName": "软件开发实习生 2-5",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-6",
+        "jobName": "软件开发实习生 2-6",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-7",
+        "jobName": "软件开发实习生 2-7",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-8",
+        "jobName": "软件开发实习生 2-8",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      },
+      {
+        "jobId": "demo-2-9",
+        "jobName": "软件开发实习生 2-9",
+        "recName": "示例科技公司",
+        "areaCodeName": "杭州",
+        "degreeName": "本科",
+        "lowMonthPay": 5,
+        "highMonthPay": 15,
+        "publishDate": 1788487024178
+      }
+    ]
+  }
+}

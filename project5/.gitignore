@@ -1,0 +1,14 @@
+.venv/
+.venv311/
+.runtime/
+.uv-cache/
+pytest-cache-files-*/
+logs/service-pids.json
+.env
+__pycache__/
+.pytest_cache/
+data/raw/
+logs/*.jsonl
+source_api/data/jobs.json
+
+logs/local-admin.txt

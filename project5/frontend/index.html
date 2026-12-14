@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JobLens · 招聘岗位分析</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=source-switch-1">
+  <script src="/static/js/vendor/echarts.min.js"></script>
+</head>
+<body class="atlas-page">
+  <header class="public-header atlas-header">
+    <a href="/" class="brand">Job<span>Lens</span></a>
+    <span class="header-description">招聘岗位数据治理与可视化分析平台</span>
+    <nav class="public-nav" aria-label="页面导航">
+      <a href="#overview">概览</a>
+      <a href="#analysis">岗位分析</a>
+      <a href="#job-list">岗位明细</a>
+    </nav>
+    <div id="account-nav" class="toolbar">
+      <a class="button" href="/login">登录</a>
+      <a class="button accent-button" href="/register">注册</a>
+    </div>
+  </header>
+
+  <main class="main atlas-main">
+    <div class="atlas-layout">
+      <aside class="process-index" aria-label="数据处理流程">
+        <a href="#filters"><b>01</b><span>采集</span></a>
+        <a href="#filters"><b>02</b><span>清洗</span></a>
+        <a href="#analysis"><b>03</b><span>分析</span></a>
+        <a href="#job-list"><b>04</b><span>追溯</span></a>
+      </aside>
+
+      <div class="atlas-workspace">
+        <section class="atlas-hero" id="overview">
+          <div>
+            <div class="eyebrow">JOB MARKET OBSERVATORY / PROJECT 5</div>
+            <h1>用数据看懂岗位</h1>
+            <p class="subtitle">更透明的就业市场，源于更真实的数据。</p>
+          </div>
+          <span class="tag" id="source-label">中国公共招聘网 · 本地真实样本</span>
+        </section>
+
+        <div id="error" class="error hidden" role="alert"></div>
+
+        <section class="atlas-controls" aria-label="岗位筛选">
+          <form id="filters">
+            <div class="source-selector"><label>数据来源<select name="source" id="source"><option value="mohrss">中国公共招聘网</option><option value="boss_zhipin_research">BOSS 直聘 · 测试样本</option></select></label></div>
+            <div class="atlas-filter-row">
+              <label>地区<select name="region" id="region"><option value="">全部地区</option></select></label>
+              <label>职业类别<select name="job_category" id="job_category"><option value="">全部职业类别</option></select></label>
+              <label>学历<select name="education"><option value="">全部学历</option></select></label>
+              <div class="filter-actions">
+                <button class="primary" type="submit" id="search">查询</button>
+                <button type="reset">重置</button>
+              </div>
+            </div>
+            <details class="advanced-filters">
+              <summary>更多筛选</summary>
+              <div class="filters">
+                <label>工作性质<select name="job_type"><option value="">全部工作性质</option></select></label>
+                <label>岗位名称<input name="title" type="search" placeholder="输入岗位名称，如 Python、数据分析" maxlength="100"></label>
+                <label>其他关键词<input name="keyword" placeholder="岗位或公司关键词（可选）" maxlength="100"></label>
+                <label>薪资下限 ≥<input name="salary_min_from" type="number" min="0" placeholder="元 / 月"></label>
+                <label>薪资下限 ≤<input name="salary_min_to" type="number" min="0" placeholder="元 / 月"></label>
+                <label>薪资分组<select name="salary_bucket"><option value="">全部分组</option><option>&lt;3000</option><option>3000-5000</option><option>5000-8000</option><option>8000-12000</option><option>12000+</option></select></label>
+                
+                
+              </div>
+            </details>
+            <span id="filter-status" class="status-line" role="status"></span>
+          </form>
+        </section>
+
+        <div id="kpis" class="kpis atlas-kpis"></div>
+        <p class="method-note" id="source-note">薪资仅为招聘下限，不代表实际工资；地区保留原始层级，未知字段不补造。</p>
+
+        <p class="method-note">拖动滑块或按住 Ctrl 滚轮缩放，拖动图内平移；点击柱形筛选岗位。缩放只改变显示范围。</p>
+        <section class="atlas-data-layout" id="analysis">
+          <article class="chart-panel chart-feature">
+            <div class="section-heading">
+              <div><span>01</span><h2>地区岗位数量</h2></div>
+              <button class="link-button" data-evidence="regions">查看分析依据</button>
+            </div>
+            <div class="chart-tools" aria-label="图表缩放与筛选">
+<button data-chart-kind="regions" data-chart-action="in" disabled>放大</button><button data-chart-kind="regions" data-chart-action="out" disabled>缩小</button><button data-chart-kind="regions" data-chart-action="reset" disabled>显示全部</button><button data-chart-kind="regions" data-chart-action="clear" disabled>清除此图筛选</button></div>
+            <div id="regions" class="chart" role="img" aria-label="地区岗位分布图，点击柱形筛选地区"></div>
+            <div id="regions-links" class="toolbar chart-links"></div>
+          </article>
+
+          <article class="chart-panel chart-skills">
+            <div class="section-heading">
+              <div><span>02</span><h2>职业类别 TOP 10</h2></div>
+              <button class="link-button" data-evidence="categories">分析依据</button>
+            </div>
+            <div class="chart-tools" aria-label="图表缩放与筛选">
+<button data-chart-kind="categories" data-chart-action="in" disabled>放大</button><button data-chart-kind="categories" data-chart-action="out" disabled>缩小</button><button data-chart-kind="categories" data-chart-action="reset" disabled>显示全部</button><button data-chart-kind="categories" data-chart-action="clear" disabled>清除此图筛选</button></div>
+            <div id="categories" class="chart" role="img" aria-label="职业类别需求图，点击柱形筛选职业类别"></div>
+            <div id="categories-links" class="toolbar chart-links"></div>
+          </article>
+
+          <article class="chart-panel chart-salary">
+            <div class="section-heading">
+              <div><span>03</span><h2>薪资下限分布</h2></div>
+              <button class="link-button" data-evidence="salary">分析依据</button>
+            </div>
+            <div class="chart-tools" aria-label="图表缩放与筛选">
+<button data-chart-kind="salary" data-chart-action="in" disabled>放大</button><button data-chart-kind="salary" data-chart-action="out" disabled>缩小</button><button data-chart-kind="salary" data-chart-action="reset" disabled>显示全部</button><button data-chart-kind="salary" data-chart-action="clear" disabled>清除此图筛选</button></div>
+            <div id="salary" class="chart" role="img" aria-label="有效薪资下限分布，点击薪资组筛选"></div>
+          </article>
+
+          
+        </section>
+
+        <section class="trace-strip" aria-label="数据追溯链路">
+          <div><span class="eyebrow">DATA LINEAGE</span><h2>数据链路</h2></div>
+          <ol><li>原始响应</li><li>ETL</li><li>MySQL</li><li>图表</li></ol>
+          <button class="link-button" data-evidence="regions">查看分析依据</button>
+        </section>
+
+        <section id="job-list" class="atlas-jobs">
+          <div class="section-heading jobs-heading">
+            <div><span>05</span><h2>岗位明细</h2></div>
+            <div class="toolbar"><span id="job-total" class="muted"></span><button id="list-evidence" class="link-button">查看列表 SQL</button></div>
+          </div>
+          <div id="jobs-table"></div>
+          <div class="pager"><button id="previous">上一页</button><span id="page-label"></span><button id="next">下一页</button></div>
+        </section>
+
+        <footer class="atlas-footer">
+          <span id="source-footer">来源：中国公共招聘网 · 有限采集的脱敏岗位样本</span>
+          <span>有限样本，不代表完整招聘市场</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="dialog" class="dialog">
+    <button class="close" onclick="this.closest('dialog').close()">关闭</button>
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-actions" class="toolbar"></div>
+    <section id="description-panel" class="hidden"><p id="job-source-link"></p><h3>真实岗位描述</h3><p id="description-meta" class="muted"></p><pre id="description-text"></pre></section>
+    <pre id="dialog-body"></pre>
+  </dialog>
+  <script type="module" src="/static/js/analysis.js?v=source-switch-2"></script>
+  <script type="module" src="/static/js/account.js?v=mohrss-stage2-1"></script>
+</body>
+</html>

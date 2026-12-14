@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15264a">
+  <title>弱网文件回传 · Project 2</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/trace.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/history.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>弱网文件回传</span></div>
+    <span class="protocol">Project 2 <span>UDP</span></span>
+  </div></header>
+  <main>
+    <div class="heading"><h1>传输控制台</h1><p>选择文件、模拟弱网，并查看分片确认与重传。</p></div>
+    <nav class="view-nav" aria-label="控制台页面">
+      <a id="transfer-link" class="link-button" href="#transfer" aria-current="page">文件传输</a>
+      <a id="history-link" class="link-button" href="#history">历史记录与日志</a>
+    </nav>
+    <div id="notice" role="status" hidden></div>
+    <div class="layout" id="transfer-view">
+      <div class="controls">
+        <section class="panel receive" aria-labelledby="receive-heading">
+          <div class="section-head"><h2 id="receive-heading">接收端</h2><span id="receiver-tag" class="tag">未监听</span></div>
+          <form id="receive-form">
+            <div class="fields pair">
+              <label>监听范围<select name="bind"><option value="127.0.0.1">本机回环</option><option value="0.0.0.0">局域网</option></select></label>
+              <label>UDP 端口<input required type="number" name="port" min="1" max="65535" value="49720"></label>
+            </div>
+            <div class="buttons"><button class="outline" id="listen" type="submit">开始监听</button><button class="plain" id="stop-listening" type="button" disabled>停止监听</button></div>
+          </form>
+          <p id="receiver-error" class="error" hidden></p>
+        </section>
+        <section class="panel" aria-labelledby="send-heading">
+          <div class="section-head"><h2 id="send-heading">发送端</h2></div>
+          <form id="send-form">
+            <label class="file-picker" id="drop-zone">
+              <input type="file" id="source-file">
+              <span class="file-symbol" aria-hidden="true"></span>
+              <span class="file-text"><strong id="file-name">选择源文件</strong><small id="file-meta">点击选择或将文件拖到这里</small></span>
+              <span class="browse" aria-hidden="true">浏览</span>
+            </label>
+            <div class="fields target">
+              <label>接收地址<input required name="host" value="127.0.0.1" spellcheck="false"></label>
+              <label>UDP 端口<input required type="number" name="port" min="1" max="65535" value="49720"></label>
+            </div>
+            <div class="weak">
+              <h3>弱网参数</h3>
+              <div class="fields parameters">
+                <label>丢包 <small>%</small><input required type="number" name="loss" min="0" max="100" step="0.1" value="0"></label>
+                <label>延迟 <small>ms</small><input required type="number" name="delay_ms" min="0" max="5000" value="0"></label>
+                <label>乱序 <small>%</small><input required type="number" name="reorder" min="0" max="100" step="0.1" value="0"></label>
+                <label>重复 <small>%</small><input required type="number" name="duplicate" min="0" max="100" step="0.1" value="0"></label>
+                <label>发送窗口<input required type="number" name="window" min="1" max="64" value="16"></label>
+                <label>初始 RTO <small>ms</small><input required type="number" name="rto_ms" min="30" max="10000" value="300"></label>
+                <label>随机种子<input required type="number" name="seed" min="-2147483648" max="2147483647" value="42"></label>
+                <label>RTO 模式<select name="rto_mode"><option value="fixed">固定</option><option value="adaptive">自适应</option></select></label>
+              </div>
+              <details class="rto-formula">
+                <summary>RTO 计算公式</summary>
+                <p>自适应模式以毫秒计算。RTT 是分片发出到收到对应 ACK 的往返时间，SRTT 是平滑后的 RTT，RTTVAR 表示 RTT 的波动。</p>
+                <dl>
+                  <dt>第一次采样</dt>
+                  <dd><code>SRTT = RTT</code><br><code>RTTVAR = RTT ÷ 2</code></dd>
+                  <dt>之后的采样，按顺序更新</dt>
+                  <dd><code>新 RTTVAR = 0.75 × 旧 RTTVAR + 0.25 × |旧 SRTT − 本次 RTT|</code><br><code>新 SRTT = 0.875 × 旧 SRTT + 0.125 × 本次 RTT</code></dd>
+                  <dt>计算超时</dt>
+                  <dd><code>RTO = SRTT + max(1 ms, 4 × RTTVAR)</code><br>结果限制在 30–10,000 ms。</dd>
+                  <dt>超时退避</dt>
+                  <dd><code>下一次 RTO = min(10,000 ms, 当前 RTO × 2)</code></dd>
+                </dl>
+                <p>例如第一次测得 RTT 为 40 ms，SRTT 为 40 ms，RTTVAR 为 20 ms，算出的 RTO 为 120 ms。</p>
+              </details>
+            </div>
+            <div class="buttons send-buttons">
+              <button class="primary" id="start" type="submit" disabled>开始发送</button>
+              <button class="outline" id="pause" type="button" disabled>暂停</button>
+              <button class="plain" id="resume" type="button" disabled>恢复发送</button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <div class="observation">
+        <section class="monitor" aria-labelledby="monitor-heading">
+          <div class="section-head"><h2 id="monitor-heading">传输监视</h2><span class="signal" id="sender-tag" role="status">等待发送</span></div>
+          <div class="readout">
+            <div><strong id="percent">0</strong><span class="percent-unit">%</span></div>
+            <span id="bytes">0 / — B</span>
+          </div>
+          <progress id="progress" max="100" value="0" aria-label="已确认进度"></progress>
+          <div class="ackline"><span>累计 ACK <b id="ack">—</b></span><span>续传起点 <b id="offset">—</b></span><span>当前 RTO <b id="current-rto">—</b></span></div>
+          <dl class="metrics">
+            <div><dt>超时重传</dt><dd><span id="retry">—</span> <small>次</small></dd></div>
+            <div><dt>平均吞吐</dt><dd><span id="speed">—</span> <small>MiB/s</small></dd></div>
+            <div><dt>完成耗时</dt><dd><span id="elapsed">—</span> <small>s</small></dd></div>
+          </dl>
+          <section class="packet-visual" aria-labelledby="packet-heading">
+            <div class="section-head"><h3 id="packet-heading">滑动窗口</h3><span id="packet-range" class="trace-label"></span></div>
+            <p id="packet-empty" class="trace-label">开始传输后，这里会显示真实分片的状态。</p>
+            <ol id="packet-grid" class="packet-grid" aria-label="当前 ACK 附近的真实分片"></ol>
+            <p id="packet-note" class="trace-label" hidden></p>
+          </section>
+          <p id="sender-error" class="error" hidden></p>
+        </section>
+        <section class="panel trace-panel" aria-labelledby="trace-heading">
+          <div class="section-head"><h2 id="trace-heading">弱网观测</h2><span id="trace-session" class="session"></span></div>
+          <dl class="fault-metrics">
+            <div><dt>模拟丢包</dt><dd id="trace-drops">—</dd></div>
+            <div><dt>超时重传</dt><dd id="trace-retries">—</dd></div>
+            <div><dt>乱序缓存</dt><dd id="trace-buffered">—</dd></div>
+            <div><dt>去重次数</dt><dd id="trace-duplicates">—</dd></div>
+          </dl>
+          <div class="trace-trend">
+            <div class="section-head"><h3>RTO 时序</h3><span id="trace-mode" class="session"></span></div>
+            <p id="trace-empty">发送端开始传输后，曲线会显示 RTO 及可用的 RTT 估计。</p>
+            <div id="trace-plot" hidden>
+              <ul class="trace-legend" aria-label="曲线图图例">
+                <li><span class="trace-swatch rto"></span>RTO</li>
+                <li id="trace-srtt-legend"><span class="trace-swatch srtt"></span>平滑 RTT</li>
+                <li id="trace-backoff-legend"><span class="trace-swatch backoff"></span>超时退避</li>
+              </ul>
+              <canvas id="rto-graph" role="img" aria-label="RTO 与平滑 RTT 时序图"></canvas>
+            </div>
+          </div>
+        </section>
+        <section class="panel verification" aria-labelledby="hash-heading">
+          <div class="section-head"><h2 id="hash-heading">文件校验</h2><span id="verify-tag" class="tag">待校验</span></div>
+          <dl class="hashes">
+            <div><dt>发送端 SHA-256</dt><dd id="source-hash">—</dd></div>
+            <div><dt>接收端 SHA-256</dt><dd id="received-hash">—</dd></div>
+          </dl>
+          <div class="download-row"><span id="output-path" title="文件保存目录"></span><a id="download" class="outline link-button" hidden>下载文件</a></div>
+        </section>
+        <section class="panel events" aria-labelledby="event-heading">
+          <div class="section-head"><h2 id="event-heading">分片事件</h2><span id="session-id" class="session"></span></div>
+          <p id="empty-events">传输开始后，这里会显示握手、丢包和重传。</p>
+          <ol id="event-list" aria-label="最近的传输事件"></ol>
+          <button type="button" class="plain open-logs" id="open-current-logs">查看完整日志</button>
+        </section>
+      </div>
+    </div>
+    <div class="history-layout" id="history-view" hidden>
+      <section class="panel history-sessions" aria-labelledby="history-heading">
+        <div class="section-head"><h2 id="history-heading">传输历史</h2><button id="refresh-history" class="outline" type="button">刷新</button></div>
+        <p id="history-state" class="history-state" role="status"></p>
+        <ul id="history-list" class="history-list"></ul>
+        <div class="buttons">
+          <button type="button" class="plain" id="history-prev" disabled>上一页</button>
+          <button type="button" class="plain" id="history-next" disabled>下一页</button>
+        </div>
+      </section>
+      <div class="observation">
+        <section id="session-detail" class="panel" aria-labelledby="detail-heading" hidden>
+          <div class="section-head"><h2 id="detail-heading">会话详情</h2><span id="detail-phase" class="tag"></span></div>
+          <dl id="history-detail" class="history-detail"></dl>
+        </section>
+        <section class="panel log-panel" aria-labelledby="log-heading">
+          <div class="section-head"><h2 id="log-heading">原始日志</h2><button id="all-logs" class="plain" type="button" hidden>查看所有日志文件</button></div>
+          <label>日志文件<select id="log-source" disabled></select></label>
+          <label class="log-scope" id="log-scope" hidden><input type="checkbox" id="log-filter" checked> 只显示当前会话</label>
+          <p id="log-state" class="history-state" role="status"></p>
+          <ol id="log-rows" class="log-rows" aria-label="原始日志记录"></ol>
+          <div class="buttons">
+            <button type="button" class="plain" id="log-prev" disabled>上一页</button>
+            <button type="button" class="plain" id="log-next" disabled>下一页</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../frontend/js/chart-zoom.js',import.meta.url),'utf8');
+const {zoomOptions,visibleRange}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+assert.equal(zoomOptions('cities',365)[0].endValue,19);
+assert.equal(zoomOptions('skills',10)[0].yAxisIndex,0);
+assert.equal(zoomOptions('trend',90)[0].xAxisIndex,0);
+assert.deepEqual(visibleRange(['a','b','c','d','e'],{start:25,end:75}),['b','d']);
+assert.deepEqual(visibleRange(['a','b','c'],{startValue:1,endValue:2}),['b','c']);
+assert.deepEqual(visibleRange([],{start:0,end:100}),[]);
+console.log('Chart zoom range checks passed');

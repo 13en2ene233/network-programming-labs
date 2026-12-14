@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JobLens · 数据治理实验台</title><link rel="stylesheet" href="/static/css/app.css?v=mohrss-stage3a-1"></head><body class="atlas-admin-page">
+<div class="shell"><aside class="sidebar"><a class="brand" href="/">Job<span>Lens</span></a><p>招聘数据 · 课程实验五</p><nav id="nav"><button data-view="collection" class="active">数据源与批次</button><button data-view="requests">请求与失败</button><button data-view="raw-records">原始记录</button><button data-view="quality">ETL 与质量</button><button data-view="imports">导入与幂等</button><button data-view="benchmark">索引性能实验</button><button data-view="job-management">岗位管理与删除</button></nav><p>原始响应 → 清洗 → 分析</p><a href="/">进入分析页面 ↗</a></aside>
+<main class="main"><header class="topbar"><div><div class="eyebrow">JOBLENS / 数据治理</div><h1>数据治理实验台</h1><span class="muted">每一次请求、每一条清洗规则，都有记录可查。</span></div><div id="account-nav" class="toolbar"></div><a class="button" href="/docs" target="_blank">API 文档 ↗</a></header>
+<div id="error" class="error hidden" role="alert"></div><div class="toolbar"><label>当前批次 <select id="run-select" aria-label="当前批次"></select></label><span id="task-state" role="status" class="status-line"></span></div>
+<section id="collection" class="view"><div class="panel"><h2>中国公共招聘网 · 本地真实样本</h2>
+<div class="toolbar"><span class="tag">job.mohrss.gov.cn</span><a href="http://job.mohrss.gov.cn/" target="_blank" rel="noopener">访问官网 ↗</a></div>
+<p class="notice">按唯一真实岗位数分阶段验证：10,000 → 30,000 → 60,000 → 100,000。每阶段结束自动暂停；下一阶段需管理员明确确认。仅从本地数据库显示结果。</p>
+<div id="source-summary" class="kpis"></div><p id="source-status" class="muted"></p>
+<div id="unique-progress" class="kpis"></div><p id="unique-progress-note" class="muted"></p>
+<div id="formal-progress" class="kpis"></div><p id="formal-note" class="muted" role="status"></p><div class="toolbar"><button id="mohrss-collect" disabled>开始有限采集</button><button id="mohrss-resume" disabled>恢复当前阶段</button><button id="mohrss-pause" disabled>暂停采集</button><button id="mohrss-next-stage" disabled>确认下一阶段</button><button id="open-imports" class="primary">导入与幂等验证</button></div></div>
+<div class="panel"><h2>BOSS 直聘 · 学术小样本测试</h2><p class="muted">先在专用 Chrome/Edge 中自行登录。本入口最多测试 100 页岗位列表；建议逐步增加页数。不抓详情、不复制主浏览器登录态；遇验证或限制即停止。测试数据作为独立来源保存，不混入中国公共招聘网统计。</p>
+<form id="boss-research-form" class="toolbar"><label>常用岗位 <select id="boss-keyword-select"><option value="">选择岗位或自行输入</option><option>销售</option><option>客服</option><option>行政</option><option>文员</option><option>人事</option><option>财务</option><option>会计</option><option>运营</option><option>市场</option><option>产品经理</option><option>项目经理</option><option>Python</option><option>Java</option><option>前端开发</option><option>软件测试</option><option>数据分析</option><option>运维</option><option>设计师</option><option>物流</option><option>采购</option><option>普工</option></select></label><label>岗位关键词 <input id="boss-keyword" maxlength="80" placeholder="选填：仅填城市时用城市名搜索"></label><label>城市 <input id="boss-city" maxlength="40" placeholder="选填：留空使用网站默认地区"></label><label>页数 <input id="boss-pages" type="number" min="1" max="100" value="1"></label><label>处理并发 <select id="boss-concurrency"><option value="2">2 阶段（读取＋入库）</option><option value="1">1 阶段（串行）</option></select></label><button type="submit">开始小样本测试</button></form>
+<h3>多组搜索任务</h3><p class="muted">每组独立标签页，组内顺序翻页；前台读取协调执行，全组共享至少 12 秒启动间隔。采集时会切换专用浏览器标签页，请勿手动切换。遇到验证或访问限制停止全组。每组最多 100 页，不保证网站有足够结果。</p>
+<form id="boss-batch-form"><datalist id="boss-batch-keywords"></datalist>
+<div class="toolbar" data-boss-search-row><label><input type="checkbox" checked data-enabled>任务 1</label><label>关键词 <input data-keyword list="boss-batch-keywords" maxlength="80" value="Java"></label><label>城市 <input data-city maxlength="40" value="杭州"></label><label>页数 <input data-pages type="number" min="1" max="100" value="1"></label></div>
+<div class="toolbar" data-boss-search-row><label><input type="checkbox" checked data-enabled>任务 2</label><label>关键词 <input data-keyword list="boss-batch-keywords" maxlength="80" value="销售"></label><label>城市 <input data-city maxlength="40" value="上海"></label><label>页数 <input data-pages type="number" min="1" max="100" value="1"></label></div>
+<div class="toolbar" data-boss-search-row><label><input type="checkbox" checked data-enabled>任务 3</label><label>关键词 <input data-keyword list="boss-batch-keywords" maxlength="80" value="Python"></label><label>城市 <input data-city maxlength="40" value="北京"></label><label>页数 <input data-pages type="number" min="1" max="100" value="1"></label></div>
+<div class="toolbar" data-boss-search-row><label><input type="checkbox" checked data-enabled>任务 4</label><label>关键词 <input data-keyword list="boss-batch-keywords" maxlength="80" value="客服"></label><label>城市 <input data-city maxlength="40" value="广州"></label><label>页数 <input data-pages type="number" min="1" max="100" value="1"></label></div>
+<div class="toolbar"><label>同时运行任务上限 <select id="boss-batch-workers"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label><button type="submit">开始所选任务</button></div></form><div id="boss-batch-progress"></div>
+<h3>累计采集至 50,000 个唯一岗位</h3><p class="muted">自动轮换城市与岗位关键词，每组最多20页，共享12秒启动间隔。数据库唯一岗位达到目标后停止，不能保证网站提供足够结果。暂停在当前搜索组结束后生效；验证或异常停止后不自动恢复。</p><p id="boss-campaign-feedback" class="muted" role="status" aria-live="polite"></p>
+<div class="toolbar"><button id="boss-campaign-start">开始累计采集</button><button id="boss-campaign-pause">完成当前组后暂停</button><button id="boss-campaign-resume">恢复正常暂停任务</button><button id="boss-campaign-recover">检查后恢复超时任务</button><button id="boss-campaign-next-group">结束变化搜索组，继续下一组</button></div><p class="muted">超时恢复会重载前页校验ID，不重复入库。若结果变化，可明确结束这组未完成搜索并进入下一组，原数据及错误全部保留。验证码、访问限制或分页异常禁止这样继续。请保持专用浏览器登录及列表正常。</p><p id="boss-campaign-status" class="muted" role="status"></p><div id="boss-campaign-kpis" class="kpis"></div>
+<p id="boss-research-status" class="muted" role="status"></p><div id="boss-research-kpis" class="kpis"></div><div id="boss-research-jobs"></div></div>
+<div class="panel"><h2>历史样本批次</h2><progress id="progress" max="100" value="0"></progress><div id="run-kpis" class="kpis"></div><p id="run-meta" class="status-line"></p></div></section>
+<section id="records-view" class="view hidden"><div class="panel"><div class="toolbar"><h2 id="records-title"></h2><label id="failure-option" class="hidden"><input id="failures" type="checkbox"> 只看失败尝试</label><label id="normalized-option" class="hidden"><input id="normalized" type="checkbox"> 包含字段标准化记录</label></div><label id="quality-type-option" class="hidden">问题类别 <select id="quality-category"><option value="">全部</option><option value="missing">字段缺失</option><option value="invalid">格式或值异常</option><option value="unknown_code">未知代码</option><option value="normalization">无法规范化</option><option value="source_limitation">数据源字段限制（含未确认）</option><option value="snapshot_omission">快照未保存</option><option value="duplicate">重复记录</option><option value="privacy">描述待人工核查</option></select></label><div id="quality-summary"></div><div id="records-table"></div><div class="pager"><button id="previous">上一页</button><span id="page-label"></span><button id="next">下一页</button></div></div></section>
+<section id="imports" class="view hidden"><div class="panel"><h2>ETL 与事务导入</h2><p class="muted">导入当前所选采集批次。重复执行会比较清洗内容，仅更新实际变化的岗位。</p><div class="toolbar"><button id="import" class="primary">清洗并导入当前批次</button><button id="reimport">重新导入同一批数据</button></div><div id="import-summary"></div><div id="imports-table"></div></div></section>
+<section id="benchmark" class="view hidden"><div class="panel"><h2>索引优化前后对照</h2><p>条件固定：杭州，薪资下限 ≥ 15,000 元。每组预热 3 次、正式执行 20 次。</p><button id="benchmark-start" class="primary" disabled>运行真实索引实验</button><div class="notice" style="margin-top:18px">缓存、CPU/内存负载、电脑性能和数据规模都会影响结果。本实验只比较当前环境下的相对变化，不作为绝对性能指标。</div><div id="benchmark-results"></div></div></section>
+<section id="job-management" class="view hidden"><div class="panel"><h2>岗位管理与删除</h2>
+<p class="muted">仅管理当前中国公共招聘网样本，旧来源已隔离。删除岗位会移除关联收藏和职业类别关系；原始记录、采集日志保留，重新导入可恢复岗位，但不会恢复收藏。</p>
+<form id="manage-search"><div class="filters"><label>地区<select name="region" id="manage-region"><option value="">全部地区</option></select></label>
+<label>职业类别<select name="job_category" id="manage-category"><option value="">全部职业类别</option></select></label>
+<label>学历<select name="education"><option value="">全部学历</option></select></label>
+<label>工作性质<select name="job_type"><option value="">全部工作性质</option></select></label>
+<label>岗位名称<input name="title" type="search" placeholder="输入岗位名称，如 Python、数据分析" maxlength="100"></label>
+<label>其他关键词<input name="keyword" placeholder="岗位或公司关键词（可选）" maxlength="100"></label>
+<label>薪资下限 ≥<input name="salary_min_from" type="number" min="0" placeholder="元 / 月"></label>
+<label>薪资下限 ≤<input name="salary_min_to" type="number" min="0" placeholder="元 / 月"></label>
+<label>薪资分组<select name="salary_bucket"><option value="">全部分组</option><option>&lt;3000</option><option>3000-5000</option><option>5000-8000</option><option>8000-12000</option><option>12000+</option></select></label>
+
+</div><div class="toolbar"><button type="submit" class="primary">查询岗位</button><button type="reset">重置筛选</button></div></form>
+<div class="toolbar"><label><input id="manage-all" type="checkbox"> 全选当前页</label><button id="manage-delete" disabled>删除所选（0）</button><span id="manage-status" role="status"></span></div>
+<div id="manage-table"></div><div class="pager"><button id="manage-prev">上一页</button><span id="manage-page"></span><button id="manage-next">下一页</button></div>
+</div></section></main></div><dialog id="dialog" class="dialog"><button class="close" onclick="this.closest('dialog').close()">关闭</button><h2 id="dialog-title"></h2><pre id="dialog-body"></pre></dialog><script type="module" src="/static/js/admin.js?v=boss-campaign-visible-1019"></script><script type="module" src="/static/js/account.js?v=mohrss-stage3a-1"></script><script type="module" src="/static/js/job-management.js?v=mohrss-stage3a-1"></script></body></html>
+
+
+
+
+
+
+
+
+
+
+

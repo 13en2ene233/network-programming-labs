@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101e34">
+  <title>PulseLab · 校园网络监控</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/chart.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a href="#overview" class="brand"><span class="pulse" aria-hidden="true"></span>PulseLab</a>
+      <nav aria-label="监控导航" id="nav">
+        <a href="#overview" data-icon="grid">监控总览</a>
+        <a href="#metrics" data-icon="chart">指标分析</a>
+        <a href="#paths" data-icon="route">网络路径</a>
+        <a href="#events" data-icon="bell">告警事件</a>
+        <a href="#replay" data-icon="history">实验复盘</a>
+      </nav>
+      <div class="tools"><span role="status" id="connection">正在连接</span>
+        <button aria-label="监控设置" title="监控设置" data-open="settings" data-icon="settings"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1 id="title">监控总览</h1><div id="subtitle"></div></div>
+      <div class="actions"><button data-icon="download" id="export" disabled>导出数据</button>
+        <button data-icon="flask" id="lab" data-open="controls" class="primary" disabled>故障演练</button></div>
+    </div>
+    <div id="warning" role="alert" hidden></div>
+    <div id="view"><div class="panel empty">正在读取中心端的探测记录…</div></div>
+  </main>
+  <dialog id="controls" aria-labelledby="lab-title">
+    <header><h2 id="lab-title">故障演练</h2><button data-close data-icon="close" aria-label="关闭"></button></header>
+    <div class="body">
+      <div class="presets">
+        <div><h3>复合故障</h3><p>门户证书名称错误，课程 API 返回 503。</p></div>
+        <button data-preset="compound" class="primary" data-icon="play">注入双故障</button>
+      </div>
+      <h3>自建服务</h3>
+      <div id="faults"></div>
+      <h3>探测点控制</h3>
+      <div id="agents-control"></div>
+      <p class="muted">暂停上报期间仍在采样，恢复后自动补报。停止进程会中断采样，心跳超时后显示离线。</p>
+      <div id="live-check"></div>
+    </div>
+    <footer><button data-preset="reset" data-icon="reset">全部恢复</button><button data-close class="primary">查看监控</button></footer>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">监控设置</h2><button data-close data-icon="close" aria-label="关闭"></button></header>
+    <form id="config">
+      <div class="body">
+        <h3>授权目标</h3>
+        <label class="check"><input type="checkbox" name="enabled" value="portal">课程门户 <code>portal.p6.test:8443</code></label>
+        <label class="check"><input type="checkbox" name="enabled" value="api">课程 API <code>api.p6.test:8444</code></label>
+        <div class="fields">
+          <label>探测周期（秒）<input type="number" name="interval" required min="1" max="60"></label>
+          <label>连续失败阈值（次）<input type="number" name="threshold" required min="1" max="10"></label>
+        </div>
+        <p>同一探测点连续出现同类故障达到阈值时告警，首次成功时恢复。</p>
+      </div>
+      <footer><button type="button" data-close>取消</button><button type="submit" class="primary">保存设置</button></footer>
+    </form>
+  </dialog>
+  <dialog id="evidence" aria-labelledby="evidence-title">
+    <header><h2 id="evidence-title">探测证据</h2><button data-close data-icon="close" aria-label="关闭"></button></header>
+    <div class="body" id="detail"></div>
+  </dialog>
+  <div popover="manual" id="toast" role="status"></div>
+</body>
+</html>
