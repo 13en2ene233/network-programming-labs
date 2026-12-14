@@ -12,14 +12,14 @@ py -3.11 -m udp_transfer web --open
 
 ## 挑一个实验
 
-| 项目 | 可以动手试什么 | 从这里读代码 |
-| --- | --- | --- |
-| [01 · 帧间放映室](project1/) | 播放时给节点限速或模拟停机，观察画质切换和缓存命中 | [HTTP 代理与分片调度](project1/cinema/server.py) |
-| [02 · UDP 文件传输](project2/) | 比较固定和自适应重传超时，观察滑动窗口如何推进 | [发送端](project2/udp_transfer/sender.py) · [协议](project2/docs/protocol.md) |
-| [03 · Checode](project3/) | 上传含语法错误的 ZIP，观察任务领取、失败重试和结果去重 | [任务存储](project3/checode/store.py) · [执行节点](project3/checode/worker.py) |
-| [04 · 像素抢答](project4/) | 用两个账号进同一房间，试试同时抢答和断线重连 | [TCP 协议](project4/quiz/protocol.py) · [比赛规则](project4/quiz/game.py) |
-| [05 · JobLens](project5/) | 用模拟响应测试分页、清洗和去重，从统计值追溯到原始记录 | [采集流程](project5/backend/services/collector.py) · [数据字典](project5/docs/data-dictionary.md) |
-| [06 · PulseLab](project6/) | 注入证书错误和 HTTP 503，比较两个探测点在哪一步失败 | [探测逻辑](project6/p6/probe.py) · [告警状态](project6/p6/store.py) |
+| 项目 | 可以动手试什么 | 从这里读代码 | 独立仓库 |
+| --- | --- | --- | --- |
+| [01 · 帧间放映室](project1/) | 播放时给节点限速或模拟停机，观察画质切换和缓存命中 | [HTTP 代理与分片调度](project1/cinema/server.py) | [frame-adaptive-streaming](https://github.com/13en2ene233/frame-adaptive-streaming) |
+| [02 · UDP 文件传输](project2/) | 比较固定和自适应重传超时，观察滑动窗口如何推进 | [发送端](project2/udp_transfer/sender.py) · [协议](project2/docs/protocol.md) | [reliable-udp-transfer](https://github.com/13en2ene233/reliable-udp-transfer) |
+| [03 · Checode](project3/) | 上传含语法错误的 ZIP，观察任务领取、失败重试和结果去重 | [任务存储](project3/checode/store.py) · [执行节点](project3/checode/worker.py) | [checode](https://github.com/13en2ene233/checode) |
+| [04 · 像素抢答](project4/) | 用两个账号进同一房间，试试同时抢答和断线重连 | [TCP 协议](project4/quiz/protocol.py) · [比赛规则](project4/quiz/game.py) | [pixel-quiz-tcp](https://github.com/13en2ene233/pixel-quiz-tcp) |
+| [05 · JobLens](project5/) | 用模拟响应测试分页、清洗和去重，从统计值追溯到原始记录 | [采集流程](project5/backend/services/collector.py) · [数据字典](project5/docs/data-dictionary.md) | [joblens](https://github.com/13en2ene233/joblens) |
+| [06 · PulseLab](project6/) | 注入证书错误和 HTTP 503，比较两个探测点在哪一步失败 | [探测逻辑](project6/p6/probe.py) · [告警状态](project6/p6/store.py) | [pulselab](https://github.com/13en2ene233/pulselab) |
 
 ## 安装和启动
 
